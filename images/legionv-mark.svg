@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+<title>LegionV</title>
+<rect width="96" height="96" rx="20" fill="#0b1528"/>
+<circle cx="48" cy="48" r="36" fill="none" stroke="#286450" stroke-width="2"/>
+<path d="M22 30v36h22M49 30l15 36 15-36" fill="none" stroke="#a7f2ce" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="70" cy="18" r="3" fill="#20bd7d"/>
+</svg>
