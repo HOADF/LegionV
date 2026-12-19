@@ -367,3 +367,9 @@ body.modal-open {
 @media (prefers-reduced-motion: reduce) {
     .cover { transition: none; }
 }
+
+/* На размерах с отдельным просмотром снимков hover не должен расширять страницу. */
+@media (max-width: 1023px) {
+    .layer { overflow-wrap: anywhere; }
+    .zoom-img:hover { transform: none; }
+}
