@@ -61,8 +61,8 @@ body {
     max-width: 600px; /* Максимальная ширина */
 }
 
-.zoom-img:hover {
-    transform: scale(1.5); /* Увеличение при наведении */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+    .zoom-img:hover { transform: scale(1.5); }
 }
 
 /* Навигация между страницами сайта */
@@ -265,48 +265,125 @@ footer a:hover {
   .project h2 { font-size: 1.3rem; }
 }
 
-/* Позволяет зумить и двигать картинку на мобильных */
+/* Локальный полноэкранный просмотрщик изображений. */
 .zoom-img {
-  cursor: pointer;          /* Делает картинку кликабельной */
-  touch-action: manipulation; /* Разрешает жесты */
-  -webkit-user-drag: none;  /* Отключает перетаскивание */
-  user-select: none;        /* Отключает выделение */
+    cursor: zoom-in;
+    touch-action: manipulation;
+    -webkit-user-drag: none;
+    user-select: none;
 }
-
-/* Стиль увеличенного изображения */
-.panzoom img, .zoom-overlay img {
-  transform-origin: center center;
-  object-fit: contain;
+.zoom-img:focus-visible {
+    outline: 3px solid #a7f2ce;
+    outline-offset: 3px;
 }
-
-/* Исправляет “приклеивание к низу” при открытии */
-body.modal-open {
-  overflow: hidden;
+html.zoom-open { overflow: hidden; overscroll-behavior: none; }
+body.zoom-open {
+    position: fixed;
+    top: var(--zoom-scroll-top, 0px);
+    left: 0;
+    right: 0;
+    overflow: hidden;
 }
-
-/* Центрирование увеличенного изображения */
-body.modal-open {
-  overflow: hidden;
+.zoom-overlay {
+    position: fixed;
+    inset: 0;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+             env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    border: 0;
+    color: #eef4f7;
+    background: #070d15;
+    overflow: hidden;
+    overscroll-behavior: contain;
 }
-
-.zoom-overlay,
-.panzoom {
-  touch-action: none;
+.zoom-overlay:not([open]) { display: none; }
+.zoom-overlay[open] { display: flex; flex-direction: column; }
+.zoom-overlay::backdrop { background: #070d15; }
+.zoom-toolbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px;
+    background: #101e2b;
+    border-bottom: 1px solid #36554c;
 }
-
-.zoom-overlay img {
-  object-fit: contain;
-  transform-origin: center center;
-  display: block;
-  margin: auto;
+.zoom-control {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 6px 10px;
+    box-sizing: border-box;
+    border: 1px solid #52736d;
+    border-radius: 6px;
+    color: #e5f7ed;
+    font: inherit;
+    font-weight: bold;
+    font-size: 1.3rem;
+    line-height: 1;
+    background: #1b323c;
+    cursor: pointer;
+    touch-action: manipulation;
 }
-
-.fade-out {
-  opacity: 0;
-  transition: opacity 0.25s ease;
+.zoom-control:hover { background: #294b50; }
+.zoom-control:disabled { opacity: 0.45; cursor: default; }
+.zoom-control:focus-visible, .zoom-stage:focus-visible {
+    outline: 2px solid #a7f2ce;
+    outline-offset: -2px;
 }
-
-
+.zoom-reset { font-size: 0.95rem; }
+.zoom-close { background: #29413e; }
+.zoom-level {
+    min-width: 52px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.9rem;
+}
+.zoom-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    overscroll-behavior: contain;
+}
+.zoom-stage.can-pan { cursor: grab; }
+.zoom-stage.is-dragging.can-pan { cursor: grabbing; }
+.zoom-full-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    margin: 0;
+    max-width: none;
+    max-height: none;
+    transform-origin: 0 0;
+    pointer-events: none;
+    -webkit-user-drag: none;
+    user-select: none;
+    will-change: transform;
+}
+.zoom-full-image[hidden], .zoom-message[hidden] { display: none; }
+.zoom-message {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 12px;
+    margin: 0;
+    pointer-events: none;
+}
 
 /* Текстовый рейтинг: оригинальное оформление, без растровой таблицы. */
 .ship-ranking {
@@ -371,5 +448,4 @@ body.modal-open {
 /* На размерах с отдельным просмотром снимков hover не должен расширять страницу. */
 @media (max-width: 1023px) {
     .layer { overflow-wrap: anywhere; }
-    .zoom-img:hover { transform: none; }
 }
