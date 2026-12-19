@@ -2,9 +2,17 @@
 body {
     font-family: Arial, sans-serif; /* Основной шрифт */
     background-color: black; /* Цвет фона (запасной вариант) */
-    background: url("images/background.jpg") no-repeat; /* Фоновое изображение */
+    /* Оригинальный фон: мягкое свечение и абстрактный рисунок звёзд. */
+    background-image:
+        radial-gradient(ellipse at 85% 12%, rgba(32, 189, 125, 0.16), transparent 33%),
+        radial-gradient(ellipse at 10% 70%, rgba(56, 90, 150, 0.24), transparent 42%),
+        radial-gradient(circle, rgba(208, 228, 245, 0.46) 0.7px, transparent 1.1px),
+        radial-gradient(circle, rgba(151, 209, 222, 0.40) 0.7px, transparent 1.2px),
+        linear-gradient(160deg, #0b1528, #050b16 68%, #11201c);
+    background-size: auto, auto, 83px 97px, 131px 107px, auto;
+    background-position: center, center, 11px 17px, 42px 57px, center;
     background-attachment: fixed; /* Фиксированный фон */
-    background-color: #1a1a1a; /* Альтернативный цвет фона */
+    background-color: #0b1528; /* Альтернативный цвет фона */
     color: white; /* Цвет текста */
     margin: 0; /* Сброс внешних отступов */
     padding: 0; /* Сброс внутренних отступов */
@@ -24,7 +32,7 @@ body {
 }
 
 /* Стили заголовков */
-#heading {
+#heading, .ship-heading {
     color: #20bd7d; /* Зеленый цвет */
     margin-top: 1.5em; /* Отступ сверху */
 }
@@ -53,8 +61,8 @@ body {
     max-width: 600px; /* Максимальная ширина */
 }
 
-.zoom-img:hover {
-    transform: scale(1.5); /* Увеличение при наведении */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+    .zoom-img:hover { transform: scale(1.5); }
 }
 
 /* Навигация между страницами сайта */
@@ -143,24 +151,28 @@ h1 {
     transform: scale(1.05); /* Увеличение при наведении */
 }
 
-/* Ссылка на почту */
+/* Ссылка на почту — оригинальный текстовый элемент без чужой иллюстрации. */
 .email-link {
-    display: block; /* Блочный элемент */
-    text-align: center; /* Выравнивание по центру */
-    margin: 20px 0; /* Внешние отступы */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6em;
+    padding: 0.65em 1.1em;
+    margin: 20px 0;
+    border: 1px solid #20bd7d;
+    border-radius: 6px;
+    background: rgba(32, 189, 125, 0.10);
+    color: #b6f3d9;
+    font-weight: bold;
+    text-decoration: none;
+    max-width: 100%;
+    box-sizing: border-box;
 }
-
-.email-image {
-    width: 200px; /* Ширина */
-    transition: all 0.3s ease; /* Плавные изменения */
-    cursor: pointer; /* Курсор-указатель */
+.email-link:hover, .email-link:focus-visible {
+    background: rgba(32, 189, 125, 0.22);
+    color: white;
 }
-  
-.email-image:hover {
-    opacity: 0.8; /* Полупрозрачность */
-    transform: scale(1.2); /* Увеличение */
-    box-shadow: 0 4px 8px rgba(0,0,0,0.51); /* Тень */
-} 
+.mail-symbol { font-size: 1.4em; line-height: 1; }
 
 /* Специальное примечание */
 #Note {
@@ -206,12 +218,7 @@ footer a:hover {
         gap: 15px;
     }
     
-    /* Уменьшаем кнопку email */
-    .email-image {
-        width: 150px;
-    }
-    
-    /* Уменьшаем размер шрифта заголовков */
+/* Уменьшаем размер шрифта заголовков */
     h1 {
         font-size: 1.5rem;
     }
@@ -226,7 +233,7 @@ footer a:hover {
     }
     
     /* Отключаем hover-эффекты на мобильных */
-    .cover:hover, .email-image:hover {
+    .cover:hover {
         transform: none;
         box-shadow: none;
     }
@@ -238,7 +245,7 @@ footer a:hover {
     }
     
     /* Уменьшаем размер заголовков разделов */
-    #heading, #title {
+    #heading, .ship-heading, #title {
         font-size: 1.2rem;
     }
 }
@@ -258,43 +265,187 @@ footer a:hover {
   .project h2 { font-size: 1.3rem; }
 }
 
-/* Позволяет зумить и двигать картинку на мобильных */
+/* Локальный полноэкранный просмотрщик изображений. */
 .zoom-img {
-  cursor: pointer;          /* Делает картинку кликабельной */
-  touch-action: manipulation; /* Разрешает жесты */
-  -webkit-user-drag: none;  /* Отключает перетаскивание */
-  user-select: none;        /* Отключает выделение */
+    cursor: zoom-in;
+    touch-action: manipulation;
+    -webkit-user-drag: none;
+    user-select: none;
+}
+.zoom-img:focus-visible {
+    outline: 3px solid #a7f2ce;
+    outline-offset: 3px;
+}
+html.zoom-open { overflow: hidden; overscroll-behavior: none; }
+body.zoom-open {
+    position: fixed;
+    top: var(--zoom-scroll-top, 0px);
+    left: 0;
+    right: 0;
+    overflow: hidden;
+}
+.zoom-overlay {
+    position: fixed;
+    inset: 0;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+             env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    border: 0;
+    color: #eef4f7;
+    background: #070d15;
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+.zoom-overlay:not([open]) { display: none; }
+.zoom-overlay[open] { display: flex; flex-direction: column; }
+.zoom-overlay::backdrop { background: #070d15; }
+.zoom-toolbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px;
+    background: #101e2b;
+    border-bottom: 1px solid #36554c;
+}
+.zoom-control {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 6px 10px;
+    box-sizing: border-box;
+    border: 1px solid #52736d;
+    border-radius: 6px;
+    color: #e5f7ed;
+    font: inherit;
+    font-weight: bold;
+    font-size: 1.3rem;
+    line-height: 1;
+    background: #1b323c;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.zoom-control:hover { background: #294b50; }
+.zoom-control:disabled { opacity: 0.45; cursor: default; }
+.zoom-control:focus-visible, .zoom-stage:focus-visible {
+    outline: 2px solid #a7f2ce;
+    outline-offset: -2px;
+}
+.zoom-reset { font-size: 0.95rem; }
+.zoom-close { background: #29413e; }
+.zoom-level {
+    min-width: 52px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.9rem;
+}
+.zoom-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    overscroll-behavior: contain;
+}
+.zoom-stage.can-pan { cursor: grab; }
+.zoom-stage.is-dragging.can-pan { cursor: grabbing; }
+.zoom-full-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    margin: 0;
+    max-width: none;
+    max-height: none;
+    transform-origin: 0 0;
+    pointer-events: none;
+    -webkit-user-drag: none;
+    user-select: none;
+    will-change: transform;
+}
+.zoom-full-image[hidden], .zoom-message[hidden] { display: none; }
+.zoom-message {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 12px;
+    margin: 0;
+    pointer-events: none;
 }
 
-/* Стиль увеличенного изображения */
-.panzoom img, .zoom-overlay img {
-  transform-origin: center center;
-  object-fit: contain;
+/* Текстовый рейтинг: оригинальное оформление, без растровой таблицы. */
+.ship-ranking {
+    margin: 1.8rem auto;
+    max-width: 960px;
+    padding: clamp(12px, 2.5vw, 24px);
+    box-sizing: border-box;
+    background: rgba(15, 27, 38, 0.82);
+    border: 1px solid #306052;
+    border-radius: 9px;
+    text-align: left;
+}
+.ship-ranking > h2 { margin: 0 0 0.6rem; color: #a7f2ce; text-align: center; }
+.ranking-note { margin: 0.8rem 0; color: #c4d2da; font-size: 0.94rem; overflow-wrap: anywhere; }
+.source-link { color: #8de9c2; text-underline-offset: 3px; }
+.tier-row {
+    --tier-color: #bee6dc;
+    display: grid;
+    grid-template-columns: minmax(88px, 0.18fr) minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+    border-top: 1px solid #2b4449;
+    padding: 12px 0;
+}
+.tier-s { --tier-color: #dfc5ff; }
+.tier-a { --tier-color: #ffcab5; }
+.tier-b { --tier-color: #f5d795; }
+.tier-c { --tier-color: #c4e6a1; }
+.tier-d { --tier-color: #b5c6e0; }
+.tier-row h3 { margin: 0; color: var(--tier-color); font-size: 1.05rem; }
+.tier-row ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+    gap: 6px 12px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+.tier-row li { min-width: 0; }
+.tier-row a {
+    display: block;
+    padding: 5px 8px;
+    color: #f0f5f8;
+    background: #192b38;
+    border-radius: 4px;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+.tier-row a:hover { color: var(--tier-color); background: #264153; text-decoration: underline; }
+.tier-row a:focus-visible, .source-link:focus-visible, .email-link:focus-visible {
+    outline: 2px solid #a7f2ce;
+    outline-offset: 3px;
+}
+.ship-heading { scroll-margin-top: 16px; }
+@media (max-width: 520px) {
+    .tier-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .cover { transition: none; }
 }
 
-/* Исправляет “приклеивание к низу” при открытии */
-body.modal-open {
-  overflow: hidden;
-}
-
-/* Центрирование увеличенного изображения */
-body.modal-open {
-  overflow: hidden;
-}
-
-.zoom-overlay,
-.panzoom {
-  touch-action: none;
-}
-
-.zoom-overlay img {
-  object-fit: contain;
-  transform-origin: center center;
-  display: block;
-  margin: auto;
-}
-
-.fade-out {
-  opacity: 0;
-  transition: opacity 0.25s ease;
+/* На размерах с отдельным просмотром снимков hover не должен расширять страницу. */
+@media (max-width: 1023px) {
+    .layer { overflow-wrap: anywhere; }
 }
